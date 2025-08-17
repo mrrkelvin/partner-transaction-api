@@ -1,23 +1,13 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using log4net;
 using Newtonsoft.Json.Linq;
 
 namespace PartnerTransactionAPI.Middleware
 {
-    public class LoggingMiddleware
+    public class LoggingMiddleware(RequestDelegate next)
     {
-        private readonly RequestDelegate _next;
-        private log4net.ILog _logger;
-
-        public LoggingMiddleware(RequestDelegate next)
-        {
-            _next = next;
-            _logger = LogManager.GetLogger(typeof(LoggingMiddleware));
-        }
+        private readonly RequestDelegate _next = next;
+        private log4net.ILog _logger = LogManager.GetLogger(typeof(LoggingMiddleware));
 
         public async Task Invoke(HttpContext context)
         {
@@ -49,7 +39,7 @@ namespace PartnerTransactionAPI.Middleware
             await newBody.CopyToAsync(originalBody);
         }
 
-        private string SanitizeRequest(string json)
+        private static string SanitizeRequest(string json)
         {
             if (string.IsNullOrWhiteSpace(json))
             {
@@ -72,7 +62,7 @@ namespace PartnerTransactionAPI.Middleware
             return jObj.ToString(Newtonsoft.Json.Formatting.None);
         }
 
-        private string Encrypt(string? plain)
+        private static string Encrypt(string? plain)
         {
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(plain ?? ""));
         }
