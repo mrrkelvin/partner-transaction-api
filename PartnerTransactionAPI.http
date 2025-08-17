@@ -1,0 +1,6 @@
+@PartnerTransactionAPI_HostAddress = http://localhost:5219
+
+GET {{PartnerTransactionAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
